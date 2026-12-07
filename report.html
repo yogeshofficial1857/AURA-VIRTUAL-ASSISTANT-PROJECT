@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}Study Report{% endblock %}
+{% block content %}
+
+{% if stats %}
+  {# ---------- one subject ---------- #}
+  <p class="back-link"><a href="{{ url_for('report_page') }}">Back to Study Report</a></p>
+  <h1 class="page-title">{{ stats.name }}</h1>
+
+  <section class="cards cards-5">
+    <div class="card">
+      <div class="card-label">Subject</div>
+      <div class="card-value card-text">{{ stats.name }}</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Total chapters</div>
+      <div class="card-value">{{ stats.total_chapters }}</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Completed chapters</div>
+      <div class="card-value">{{ stats.completed_chapters }}</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Remaining chapters</div>
+      <div class="card-value">{{ stats.remaining_chapters }}</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Completion</div>
+      <div class="card-value">{{ stats.percent }}%</div>
+      <div class="bar"><div class="bar-fill" style="width: {{ stats.percent }}%"></div></div>
+    </div>
+  </section>
+  <p class="muted small">Completion counts every ticked box. A chapter is complete when all its boxes are ticked.</p>
+
+  <section class="two-col">
+    <div class="panel">
+      <h2>Add chapter</h2>
+      <form method="post" action="{{ url_for('add_chapter', subject_id=stats.id) }}" class="inline-form">
+        <input type="number" name="number" min="1" placeholder="No." class="narrow">
+        <input type="text" name="title" placeholder="Chapter title" maxlength="80" required>
+        <button type="submit" class="btn btn-primary">Add chapter</button>
+      </form>
+      <p class="muted small">Leave the number blank to number it automatically.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Checklist columns</h2>
+      <form method="post" action="{{ url_for('add_column', subject_id=stats.id) }}" class="inline-form">
+        <input type="text" name="name" placeholder="New column, for example DPP" maxlength="30" required>
+        <button type="submit" class="btn btn-primary">Add column</button>
+      </form>
+      {% if columns %}
+      <ul class="plain-list column-list">
+        {% for c in columns %}
+        <li class="column-row">
+          <form method="post" action="{{ url_for('rename_column', column_id=c.id) }}" class="inline-form">
+            <input type="text" name="name" value="{{ c.name }}" maxlength="30" required>
+            <button type="submit" class="btn btn-small">Rename</button>
+          </form>
+          <form method="post" action="{{ url_for('delete_column', column_id=c.id) }}">
+            <button type="submit" class="btn btn-small btn-danger">Delete</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Chapter checklist</h2>
+    {% if not columns %}
+      <p class="muted">Add a checklist column first, then tick items for each chapter.</p>
+    {% elif not rows %}
+      <p class="muted">No chapters yet. Add the first one above.</p>
+    {% else %}
+    <form method="post" action="{{ url_for('save_progress', subject_id=stats.id) }}">
+      <div class="table-wrap">
+        <table class="grid">
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>Chapter</th>
+              {% for c in columns %}<th class="center">{{ c.name }}</th>{% endfor %}
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+            <tr>
+              <td>{{ row.number }}</td>
+              <td>{{ row.title }}</td>
+              {% for cell in row.cells %}
+              <td class="center"><input type="checkbox" name="{{ cell.field }}" {% if cell.done %}checked{% endif %}></td>
+              {% endfor %}
+              <td><button type="submit" form="del-ch-{{ row.id }}" class="btn btn-small btn-danger">Delete</button></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save progress</button>
+      </div>
+    </form>
+
+    {% for row in rows %}
+      <form id="del-ch-{{ row.id }}" method="post" action="{{ url_for('delete_chapter', chapter_id=row.id) }}"></form>
+    {% endfor %}
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Delete subject</h2>
+    <details class="confirm">
+      <summary>Delete {{ stats.name }}</summary>
+      <p class="muted">This removes the subject with all its chapters and ticks.</p>
+      <form method="post" action="{{ url_for('delete_subject', subject_id=stats.id) }}">
+        <button type="submit" class="btn btn-danger">Yes, delete this subject</button>
+      </form>
+    </details>
+  </section>
+
+{% else %}
+  {# ---------- subject list and search ---------- #}
+  <h1 class="page-title">Study Report</h1>
+  <p class="page-note">Track every chapter of every subject with your own checklist.</p>
+
+  <section class="two-col">
+    <div class="panel">
+      <h2>Add subject</h2>
+      <form method="post" action="{{ url_for('add_subject') }}" class="inline-form">
+        <input type="text" name="name" placeholder="Subject name" maxlength="40" required>
+        <button type="submit" class="btn btn-primary">Add subject</button>
+      </form>
+      <p class="muted small">New subjects start with Notes, Practice and Revision columns. You can change them later.</p>
+    </div>
+    <div class="panel">
+      <h2>Search</h2>
+      <form method="get" action="{{ url_for('report_page') }}" class="inline-form">
+        <input type="text" name="q" value="{{ q }}" placeholder="Subject or chapter name">
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if q %}<a href="{{ url_for('report_page') }}" class="btn">Clear</a>{% endif %}
+      </form>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>{% if q %}Subjects matching "{{ q }}"{% else %}All subjects{% endif %}</h2>
+    {% if subjects %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Subject</th><th>Chapters</th><th>Completed</th><th class="wide">Progress</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for s in subjects %}
+          <tr>
+            <td><a href="{{ url_for('subject_page', subject_id=s.id) }}">{{ s.name }}</a></td>
+            <td>{{ s.total_chapters }}</td>
+            <td>{{ s.completed_chapters }}</td>
+            <td>
+              <div class="progress-cell">
+                <div class="bar"><div class="bar-fill" style="width: {{ s.percent }}%"></div></div>
+                <span>{{ s.percent }}%</span>
+              </div>
+            </td>
+            <td class="row-actions">
+              <a href="{{ url_for('subject_page', subject_id=s.id) }}" class="btn btn-small">Open</a>
+              <details class="confirm confirm-inline">
+                <summary>Delete</summary>
+                <form method="post" action="{{ url_for('delete_subject', subject_id=s.id) }}">
+                  <button type="submit" class="btn btn-small btn-danger">Confirm delete</button>
+                </form>
+              </details>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="muted">{% if q %}No subject matches that search.{% else %}No subjects yet. Add your first one above.{% endif %}</p>
+    {% endif %}
+  </section>
+
+  {% if q %}
+  <section class="panel">
+    <h2>Chapters matching "{{ q }}"</h2>
+    {% if chapter_hits %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Subject</th><th>No.</th><th>Chapter</th></tr></thead>
+        <tbody>
+          {% for c in chapter_hits %}
+          <tr>
+            <td><a href="{{ url_for('subject_page', subject_id=c.subject_id) }}">{{ c.subject_name }}</a></td>
+            <td>{{ c.number }}</td>
+            <td>{{ c.title }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="muted">No chapter title matches that search.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+{% endif %}
+
+{% endblock %}

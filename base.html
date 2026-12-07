@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AURA{% endblock %} | AURA</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div>
+        <div class="brand-name">AURA</div>
+        <div class="brand-sub">Student Virtual Assistant</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="{{ url_for('home') }}" class="{% if active == 'home' %}active{% endif %}">Dashboard</a>
+      <a href="{{ url_for('assistant_page') }}" class="{% if active == 'assistant' %}active{% endif %}">Assistant</a>
+      <a href="{{ url_for('predictor_page') }}" class="{% if active == 'predictor' %}active{% endif %}">Marks Predictor</a>
+      <a href="{{ url_for('report_page') }}" class="{% if active == 'report' %}active{% endif %}">Study Report</a>
+      <a href="{{ url_for('about_page') }}" class="{% if active == 'about' %}active{% endif %}">About</a>
+    </nav>
+    <div class="sidebar-foot">Semester 1 team project</div>
+  </aside>
+
+  <main class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

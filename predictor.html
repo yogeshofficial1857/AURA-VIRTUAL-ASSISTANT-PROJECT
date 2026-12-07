@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Marks Predictor{% endblock %}
+{% block content %}
+<h1 class="page-title">Marks Predictor</h1>
+<p class="page-note">Estimates your final marks from 25 past student records using two methods written from scratch.</p>
+
+<section class="predictor-grid">
+  <div class="panel">
+    <h2>Your details</h2>
+    {% if errors %}
+      <div class="flash flash-error">
+        {% for e in errors %}<div>{{ e }}</div>{% endfor %}
+      </div>
+    {% endif %}
+    <form method="post" action="{{ url_for('predictor_page') }}" class="stack-form">
+      {% for f in fields %}
+      <label>
+        <span>{{ f.label }} <span class="muted small">({{ f.hint }})</span></span>
+        <input type="number" name="{{ f.key }}" min="{{ f.low }}" max="{{ f.high }}" step="0.1" value="{{ f.value }}" required>
+      </label>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary">Predict marks</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>Result</h2>
+    {% if result %}
+      <div class="result-grid">
+        <div class="result-box">
+          <div class="card-label">KNN prediction</div>
+          <div class="result-value">{{ result.knn }}</div>
+        </div>
+        <div class="result-box">
+          <div class="card-label">Linear regression</div>
+          <div class="result-value">{{ result.lr }}</div>
+        </div>
+        <div class="result-box result-main">
+          <div class="card-label">Average prediction</div>
+          <div class="result-value">{{ result.average }}</div>
+        </div>
+      </div>
+      <p>Performance level: <span class="badge level-{{ result.level_class }}">{{ result.level }}</span></p>
+      <p>{{ result.advice }}</p>
+      <p class="muted small">
+        KNN averaged the final marks of the 5 closest past students. The regression line was y = {{ result.slope }} x + {{ result.intercept }},
+        and your weighted score x was {{ result.score }}.
+      </p>
+    {% else %}
+      <p class="muted">Fill in the form and press Predict marks. Your result appears here and is saved in the history below.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Prediction history</h2>
+  {% if history %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th><th>Marks</th><th>Attend.</th><th>Hours</th><th>Assign.</th><th>Prev.</th>
+          <th>KNN</th><th>Regression</th><th>Average</th><th>Level</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in history %}
+        <tr>
+          <td class="muted nowrap">{{ h.created_at }}</td>
+          <td>{{ h.current_marks }}</td>
+          <td>{{ h.attendance }}</td>
+          <td>{{ h.study_hours }}</td>
+          <td>{{ h.assignment }}</td>
+          <td>{{ h.previous_marks }}</td>
+          <td>{{ h.knn_result }}</td>
+          <td>{{ h.lr_result }}</td>
+          <td><strong>{{ h.avg_result }}</strong></td>
+          <td><span class="badge level-{{ h.level_class }}">{{ h.level }}</span></td>
+          <td>
+            <form method="post" action="{{ url_for('delete_prediction', prediction_id=h.id) }}">
+              <button type="submit" class="btn btn-small btn-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted">No saved predictions yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

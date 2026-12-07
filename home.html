@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1 class="page-title">Dashboard</h1>
+<p class="page-note">Your study progress at a glance.</p>
+
+<section class="cards">
+  <div class="card">
+    <div class="card-label">Total subjects</div>
+    <div class="card-value">{{ overview.total_subjects }}</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Total chapters</div>
+    <div class="card-value">{{ overview.total_chapters }}</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Done tasks</div>
+    <div class="card-value">{{ overview.done_tasks }}</div>
+    <div class="card-sub">checklist items ticked</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Pending tasks</div>
+    <div class="card-value">{{ overview.pending_tasks }}</div>
+    <div class="card-sub">checklist items left</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Overall progress</div>
+    <div class="card-value">{{ overview.percent }}%</div>
+    <div class="bar"><div class="bar-fill" style="width: {{ overview.percent }}%"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-label">Latest marks prediction</div>
+    {% if latest %}
+      <div class="card-value">{{ latest.avg_result }}</div>
+      <div class="card-sub">{{ latest.level }}</div>
+    {% else %}
+      <div class="card-value">-</div>
+      <div class="card-sub">No prediction yet</div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="two-col">
+  <div class="panel">
+    <h2>Subjects</h2>
+    {% if subjects %}
+      <ul class="plain-list">
+        {% for s in subjects %}
+        <li>
+          <a class="subject-row" href="{{ url_for('subject_page', subject_id=s.id) }}">
+            <span class="subject-top">
+              <span class="subject-name">{{ s.name }}</span>
+              <span class="muted">{{ s.completed_chapters }}/{{ s.total_chapters }} chapters, {{ s.percent }}%</span>
+            </span>
+            <span class="bar"><span class="bar-fill" style="width: {{ s.percent }}%"></span></span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No subjects yet. Add one in the <a href="{{ url_for('report_page') }}">Study Report</a>.</p>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h2>Pending reminders</h2>
+    {% if reminders %}
+      <ul class="plain-list">
+        {% for r in reminders %}
+        <li class="reminder-row">
+          <span>{{ r.text }}</span>
+          <form method="post" action="{{ url_for('toggle_reminder', reminder_id=r.id) }}">
+            <input type="hidden" name="back" value="home">
+            <button type="submit" class="btn btn-small">Done</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">Nothing pending. Add reminders from the <a href="{{ url_for('assistant_page') }}">Assistant</a>.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Recent activity</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Source</th><th>What happened</th><th>When</th></tr>
+      </thead>
+      <tbody>
+        {% for a in activity %}
+        <tr>
+          <td>{{ a.source }}</td>
+          <td>{{ a.detail }}</td>
+          <td class="muted nowrap">{{ a.happened }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

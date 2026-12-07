@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Assistant{% endblock %}
+{% block content %}
+<h1 class="page-title">Assistant</h1>
+<p class="page-note">Type or speak a command. Everything runs on this computer, no online AI service is used.</p>
+
+<section class="assistant-grid">
+  <div class="panel chat-panel">
+    <div class="panel-head">
+      <h2>Conversation</h2>
+      <form method="post" action="{{ url_for('clear_history') }}">
+        <button type="submit" class="btn btn-small btn-danger">Clear history</button>
+      </form>
+    </div>
+
+    <div id="chat-log" class="chat-log">
+      {% if history %}
+        {% for h in history %}
+          <div class="msg msg-user"><div class="bubble">{{ h.user_message }}</div></div>
+          <div class="msg msg-bot"><div class="bubble">{{ h.reply }}</div></div>
+        {% endfor %}
+      {% else %}
+        <p class="muted empty-note">No messages yet. Try a quick command below.</p>
+      {% endif %}
+    </div>
+
+    <div id="timer-box" class="timer-box" hidden>
+      <div class="timer-top">
+        <span id="timer-label">Timer</span>
+        <span id="timer-left" class="timer-left">00:00</span>
+        <button type="button" id="timer-stop" class="btn btn-small btn-danger">Stop</button>
+      </div>
+      <div class="bar"><div id="timer-fill" class="bar-fill" style="width: 0%"></div></div>
+      <div class="muted small">The timer runs while this page is open.</div>
+    </div>
+
+    <form id="chat-form" class="chat-form" autocomplete="off">
+      <input type="text" id="chat-input" placeholder="Type a command, for example: set a timer for 25 minutes" maxlength="300">
+      <button type="button" id="mic-button" class="btn">Mic</button>
+      <button type="submit" class="btn btn-primary">Send</button>
+    </form>
+    <div class="chat-tools">
+      <button type="button" id="voice-button" class="btn btn-small">Voice reply: Off</button>
+      <span id="voice-status" class="muted small"></span>
+    </div>
+
+    <div class="quick">
+      <div class="quick-title">Quick commands</div>
+      <div class="quick-list">
+        {% for command in quick_commands %}
+          <button type="button" class="quick-btn" data-command="{{ command }}">{{ command }}</button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="reminder-box">
+    <h2>Reminders</h2>
+    <form method="post" action="{{ url_for('add_reminder') }}" class="inline-form">
+      <input type="hidden" name="back" value="assistant">
+      <input type="text" name="text" placeholder="New reminder" maxlength="120" required>
+      <button type="submit" class="btn btn-primary">Add</button>
+    </form>
+
+    {% if reminders %}
+      <ul class="plain-list reminder-list">
+        {% for r in reminders %}
+        <li class="reminder-item">
+          <span class="{% if r.done %}is-done{% endif %}">{{ r.text }}</span>
+          <span class="row-actions">
+            <form method="post" action="{{ url_for('toggle_reminder', reminder_id=r.id) }}">
+              <input type="hidden" name="back" value="assistant">
+              <button type="submit" class="btn btn-small">{% if r.done %}Undo{% else %}Done{% endif %}</button>
+            </form>
+            <form method="post" action="{{ url_for('delete_reminder', reminder_id=r.id) }}">
+              <input type="hidden" name="back" value="assistant">
+              <button type="submit" class="btn btn-small btn-danger">Delete</button>
+            </form>
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No reminders. Add one above or say "remind me to revise physics".</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='assistant.js') }}"></script>
+{% endblock %}

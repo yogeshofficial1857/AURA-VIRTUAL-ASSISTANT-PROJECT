@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<h1 class="page-title">About</h1>
+<p class="page-note">AURA Student Virtual Assistant</p>
+
+<section class="panel">
+  <h2>Overview</h2>
+  <p class="prose">
+    AURA is a study companion for college students. It keeps a chapter by chapter study report,
+    predicts final marks from a few simple inputs, and answers commands by voice or text:
+    timers, reminders, quick calculations, progress checks and study tips. All the logic is plain Python
+    that runs on your own machine, with no paid or online AI service.
+  </p>
+</section>
+
+<section class="two-col">
+  <div class="panel">
+    <h2>Technology stack</h2>
+    <ul class="plain-list tech-list">
+      <li><strong>Backend:</strong> Python 3 and Flask</li>
+      <li><strong>Database:</strong> SQLite (built-in sqlite3 module)</li>
+      <li><strong>Templates:</strong> Jinja2</li>
+      <li><strong>Frontend:</strong> HTML5 and custom CSS3</li>
+      <li><strong>Browser script:</strong> one vanilla JavaScript file for the Assistant page (Web Speech API, study timer)</li>
+      <li><strong>Marks Predictor:</strong> KNN and linear regression written with loops and math.sqrt()</li>
+      <li><strong>Hosting:</strong> runs locally, ready for Vercel</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>Team</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Role</th></tr></thead>
+        <tbody>
+          {% for member in team %}
+          <tr>
+            <td><strong>{{ member.name }}</strong></td>
+            <td>{{ member.role }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
